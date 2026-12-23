@@ -1,0 +1,36 @@
+name: evals
+
+# Runs the questions with real models. It takes up to an hour, so it only starts by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: JSON list of Ollama models
+        default: '["qwen2.5-coder:1.5b", "qwen2.5-coder:3b", "qwen2.5-coder:7b"]'
+
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(inputs.models) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - run: curl -fsSL https://ollama.com/install.sh | sh
+      - run: ollama pull "$MODEL"
+        env:
+          MODEL: ${{ matrix.model }}
+      - run: python evals/run_evals.py --llm --out evals/results
+        env:
+          ASK_SQL_LLM: ${{ matrix.model }}
+      - run: cat evals/results/*.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ strategy.job-index }}
+          path: evals/results

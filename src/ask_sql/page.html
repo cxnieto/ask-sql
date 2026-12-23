@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ask-sql</title>
+<style>
+  :root { --bg:#0a0f1e; --panel:#111930; --line:#24304f; --text:#e8ecf6; --muted:#8892b0; --mint:#64ffda; --warn:#ffc078 }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 system-ui,sans-serif }
+  main { max-width:960px; margin:0 auto; padding:44px 20px 80px } h1 { font-size:22px; margin:0 0 20px }
+  form { display:flex; gap:8px }
+  input { flex:1; min-width:0; background:var(--panel); border:1px solid var(--line); border-radius:8px; color:inherit; font:inherit; padding:12px 14px }
+  button { background:var(--mint); color:#06121a; border:0; border-radius:8px; font:600 15px system-ui; padding:0 20px; cursor:pointer }
+  button:disabled { opacity:.5 } :focus-visible { outline:2px solid var(--mint); outline-offset:2px }
+  pre { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:12px 0; white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.55 ui-monospace,monospace }
+  pre.bad { border-color:#5b4630 } .problem { color:var(--warn); font-size:14px; margin:0 0 4px } .note { color:var(--muted) }
+  .scroll { overflow-x:auto; margin-top:22px } table { border-collapse:collapse; min-width:50% }
+  td,th { text-align:left; padding:8px 26px 8px 0; border-bottom:1px solid var(--line); white-space:nowrap }
+  th { color:var(--muted); font-weight:500 } td.n { text-align:right; font-variant-numeric:tabular-nums }
+  details { margin-top:32px; color:var(--muted) } summary { cursor:pointer }
+</style>
+<main>
+  <h1>ask-sql</h1>
+  <form><input name="q" placeholder="Ask about the data, in Spanish or English" aria-label="Question" maxlength="500" required autofocus><button>Ask</button></form>
+  <section id="out" aria-live="polite"></section>
+  <details><summary>What the model knows about the database</summary><pre id="schema"></pre></details>
+</main>
+<script>
+const $ = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
+const out = document.querySelector("#out"), form = document.querySelector("form"), button = form.querySelector("button");
+fetch("/api/schema").then(r => r.json()).then(s => document.querySelector("#schema").textContent = s.schema);
+
+function render(r) {
+  const title = { answered: "", no_answer: "That is not in this database.", failed: r.note || "I could not write a query that works." }[r.status];
+  out.replaceChildren(...(title ? [$("p", { textContent: title })] : []));
+  if (r.table) {
+    const cell = v => $("td", { className: typeof v === "number" ? "n" : "", textContent: v ?? "null" });
+    out.append($("div", { className: "scroll" }, $("table", {}, $("tr", {}, ...r.table.columns.map(c => $("th", { textContent: c }))), ...r.table.rows.map(row => $("tr", {}, ...row.map(cell))))));
+    out.append($("p", { className: "note", textContent: `${r.table.rows.length}${r.table.truncated ? "+" : ""} rows` }));
+  }
+  for (const a of r.attempts) {
+    out.append($("pre", { className: a.problem ? "bad" : "", textContent: a.sql }));
+    if (a.problem) out.append($("p", { className: "problem", textContent: `Not run: ${a.problem}` }));
+  }
+}
+
+form.onsubmit = async event => {
+  event.preventDefault();
+  button.disabled = true;
+  out.replaceChildren($("p", { className: "note", textContent: "Thinking…" }));
+  try {
+    const response = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: form.q.value }) });
+    if (!response.ok) throw new Error(`Server error ${response.status}`);
+    render(await response.json());
+  } catch (error) { out.replaceChildren($("p", { className: "problem", textContent: error.message })); }
+  button.disabled = false;
+};
+</script>
+</html>
