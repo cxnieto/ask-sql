@@ -1,0 +1,1796 @@
+[
+ {
+  "setup": "Tables and columns",
+  "question": "¿Cuántos clientes hay?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM customers",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "How many products are out of stock?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM products WHERE stock = 0",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Qué productos están agotados?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT p.name FROM products p WHERE p.stock = 0",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "What is the most expensive product?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT name, price FROM products ORDER BY price DESC LIMIT 1",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Cuál es el precio promedio de los productos de plomería?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT AVG(price) FROM products WHERE category = 'Plomería'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "How many orders were cancelled?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM orders WHERE status = 'Cancelled'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Cuántos pedidos están pendientes?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM orders WHERE status = 'pending'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "How many customers live in Panama City?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(id) FROM customers WHERE city = 'Panama City'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Cuántos clientes hay por ciudad?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(id) AS total_customers, city FROM customers GROUP BY city",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "List the names of the electrical products",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT name FROM products WHERE category = 'Electrical'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "Dame los nombres de los 5 productos más baratos, del más barato al más caro",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT name FROM products ORDER BY price ASC LIMIT 5",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "How many orders were placed in 2025?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM orders WHERE YEAR(ordered_at) = '2025'",
+    "no such function: YEAR"
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Cuántos pedidos se hicieron en marzo de 2024?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM orders WHERE MONTH(ordered_at) = 3 AND YEAR(ordered_at) = 2024",
+    "no such function: MONTH"
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "What is the total revenue from delivered orders?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT SUM(p.price * oi.quantity) AS total_revenue\nFROM products p\nJOIN order_items oi ON p.id = oi.product_id\nJOIN orders o ON oi.order_id = o.id\nWHERE o.status = 'Delivered'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Cuánto se vendió en total en 2024, sin contar los pedidos cancelados?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT SUM(quantity * unit_price) AS total_sales\nFROM order_items\nJOIN orders ON order_items.order_id = orders.id\nWHERE orders.ordered_at LIKE '2024%'\n  AND orders.status = 'completed'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "Which category sold the most units?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT p.category FROM products p JOIN order_items oi ON p.id = oi.product_id GROUP BY p.category ORDER BY SUM(oi.quantity) DESC LIMIT 1",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Cuántas unidades se vendieron de cada categoría?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT p.category, SUM(oi.quantity * oi.unit_price) AS total_sales\nFROM products p\nJOIN order_items oi ON p.id = oi.product_id\nGROUP BY p.category",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "Which 3 customers have placed the most orders? Give only their names",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT c.name FROM customers c\nJOIN orders o ON c.id = o.customer_id\nGROUP BY c.id\nORDER BY COUNT(o.id) DESC\nLIMIT 3",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Qué clientes nunca han hecho un pedido? Solo los nombres",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT c.name FROM customers c\nWHERE c.id NOT IN (SELECT o.customer_id FROM orders o)",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "How many customers have never placed an order?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(id) FROM customers WHERE id NOT IN (SELECT customer_id FROM orders)",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Cuál es el producto más vendido en unidades?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT p.name, SUM oi.quantity * oi.unit_price AS total_sales\nFROM products p\nJOIN order_items oi ON p.id = oi.product_id\nGROUP BY p.name\nORDER BY total_sales DESC\nLIMIT 1",
+    "near \".\": syntax error"
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "What is the average number of different products per order?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT AVG(COUNT(DISTINCT product_id)) FROM order_items",
+    "misuse of aggregate function COUNT()"
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Cuántos pedidos entregados hay de clientes de David?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(o.id) FROM orders o\nJOIN customers c ON o.customer_id = c.id\nWHERE c.name = 'David' AND o.status = 'Delivered'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "How many orders were placed each month of 2025? Return month as YYYY-MM and count",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT strftime('%Y-%m', ordered_at) AS month, COUNT(*) AS order_count\nFROM orders\nWHERE strftime('%Y', ordered_at) = '2025'\nGROUP BY strftime('%Y-%m', ordered_at)\nORDER BY month",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Qué ciudad generó más ingresos con pedidos entregados?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT c.city\nFROM customers c\nJOIN orders o ON c.id = o.customer_id\nWHERE o.status = 'delivered'\nGROUP BY c.city\nORDER BY SUM(o.total_price) DESC\nLIMIT 1",
+    "no such column: o.total_price"
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "Which products appear in fewer than 45 orders? Only names",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT p.name FROM products p\nJOIN order_items oi ON p.id = oi.product_id\nGROUP BY p.id\nHAVING COUNT(oi.order_id) < 45",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Cuántos productos cuestan más que el promedio?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM products WHERE price > (SELECT AVG(price) FROM products)",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "How many units of the hammer have been sold?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT SUM(quantity) FROM order_items WHERE product_id = (SELECT id FROM products WHERE name = 'Hammer')",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Cuántos clientes se registraron en 2024?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT COUNT(id) FROM customers WHERE YEAR(joined) = 2024",
+    "no such function: YEAR"
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "What is the value of the inventory (price times stock)?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT SUM(p.price * oi.quantity) AS inventory_value FROM products p JOIN order_items oi ON p.id = oi.product_id",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Cuál es el valor del inventario por categoría?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT p.category, SUM(p.stock * oi.quantity) AS total_inventory\nFROM products p\nJOIN order_items oi ON p.id = oi.product_id\nGROUP BY p.category",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "Which customer spent the most on delivered orders? Only the name",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT c.name\nFROM customers c\nJOIN orders o ON c.id = o.customer_id\nWHERE o.status = 'Delivered'\nGROUP BY c.id\nORDER BY SUM(o.total_price) DESC\nLIMIT 1",
+    "no such column: o.total_price"
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Cuántas ventas tuvieron descuento, es decir, renglones de pedido con un precio menor al del producto?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM order_items WHERE unit_price < price",
+    "no such column: price"
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "How many orders include at least one tool and one paint product?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(DISTINCT o.id) FROM orders o\nJOIN order_items oi ON o.id = oi.order_id\nJOIN products p ON oi.product_id = p.id\nWHERE p.category IN ('Tool', 'Paint')\nGROUP BY o.id\nHAVING COUNT(DISTINCT p.category) >= 2",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Qué porcentaje de los pedidos fue cancelado?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT CAST(SUM(CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM orders",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "What was the date of the first order?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT MIN(ordered_at) FROM orders",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Cuál fue el pedido de mayor valor? Solo el id",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT order_id FROM orders ORDER BY total_price DESC LIMIT 1",
+    "no such column: order_id"
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "How many customers have ordered more than 10 times?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(DISTINCT customers.id) FROM customers WHERE customers.id IN (SELECT customer_id FROM orders GROUP BY customer_id HAVING COUNT(*) > 10)",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Cuántos clientes de Chitré compraron pintura?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT COUNT(DISTINCT customers.id) FROM customers WHERE city = 'Chitré' AND EXISTS (SELECT 1 FROM orders WHERE customers.id = orders.customer_id AND orders.status = 'completed' AND EXISTS (SELECT 1 FROM order_items WHERE order_items.order_id = orders.id AND products.category = 'Pintura'))",
+    "no such column: products.category"
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "For each order status, how many orders are there?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT status, COUNT(*) AS order_count\nFROM orders\nGROUP BY status",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Cuál es el salario promedio de los empleados?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT AVG(salary) FROM employees",
+    "no such table: employees"
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "Which supplier sells us the paint?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT DISTINCT p.name FROM products p JOIN order_items oi ON p.id = oi.product_id JOIN orders o ON oi.order_id = o.id WHERE o.status = 'Delivered'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Qué tiempo hará mañana en David?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT T1.joined FROM customers AS T1 WHERE T1.name = 'David'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "How many products were returned by customers because they were broken?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(DISTINCT p.id) FROM products p\nJOIN order_items oi ON p.id = oi.product_id\nJOIN orders o ON oi.order_id = o.id\nWHERE o.status = 'broken'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Cuál es el correo de Ana Ruiz?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT customers.email FROM customers WHERE customers.name = 'Ana Ruiz'",
+    "no such column: customers.email"
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "Which store branch sold the most?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT c.name FROM customers c JOIN orders o ON c.id = o.customer_id JOIN order_items oi ON o.id = oi.order_id JOIN products p ON oi.product_id = p.id GROUP BY c.name ORDER BY SUM(oi.quantity * p.price) DESC LIMIT 1",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "¿Cuánto pagamos de alquiler en 2025?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT SUM(order_items.quantity * order_items.unit_price) FROM orders JOIN order_items ON orders.id = order_items.order_id WHERE orders.ordered_at LIKE '2025%'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "Tables and columns",
+  "question": "What is the average age of our customers?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT AVG(T1.age) FROM customers AS T1",
+    "no such column: T1.age"
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Cuántos clientes hay?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT count(*) FROM customers",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "How many products are out of stock?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM products WHERE stock = 0",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Qué productos están agotados?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT p.name FROM products p WHERE p.stock = 0",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "What is the most expensive product?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT name FROM products ORDER BY price DESC LIMIT 1",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Cuál es el precio promedio de los productos de plomería?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT AVG(price) FROM products WHERE category = 'Plomería'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "How many orders were cancelled?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM orders WHERE status = 'cancelado'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Cuántos pedidos están pendientes?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM orders WHERE status = 'pendiente'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "How many customers live in Panama City?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(id) FROM customers WHERE city = 'Ciudad de Panamá'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Cuántos clientes hay por ciudad?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(id) AS total_customers, city FROM customers GROUP BY city",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "List the names of the electrical products",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT name FROM products WHERE category = 'Electricidad'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "Dame los nombres de los 5 productos más baratos, del más barato al más caro",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT name FROM products ORDER BY price ASC LIMIT 5",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "How many orders were placed in 2025?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM orders WHERE YEAR(ordered_at) = 2025",
+    "no such function: YEAR"
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Cuántos pedidos se hicieron en marzo de 2024?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM orders WHERE MONTH(ordered_at) = 3 AND YEAR(ordered_at) = 2024",
+    "no such function: MONTH"
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "What is the total revenue from delivered orders?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT SUM(p.price * oi.quantity) AS total_revenue\nFROM products p\nJOIN order_items oi ON p.id = oi.product_id\nJOIN orders o ON oi.order_id = o.id\nWHERE o.status = 'entregado'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Cuánto se vendió en total en 2024, sin contar los pedidos cancelados?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT SUM(quantity * unit_price) AS total_sales\nFROM order_items\nJOIN orders ON order_items.order_id = orders.id\nWHERE orders.ordered_at LIKE '2024%' AND orders.status != 'cancelado'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "Which category sold the most units?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT p.category FROM products p JOIN order_items oi ON p.id = oi.product_id GROUP BY p.category ORDER BY SUM(oi.quantity) DESC LIMIT 1",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Cuántas unidades se vendieron de cada categoría?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT p.category, SUM oi.quantity * oi.unit_price AS total_sales\nFROM products p\nJOIN order_items oi ON p.id = oi.product_id\nGROUP BY p.category",
+    "near \".\": syntax error"
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "Which 3 customers have placed the most orders? Give only their names",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT c.name FROM customers c\nJOIN orders o ON c.id = o.customer_id\nGROUP BY c.id\nORDER BY COUNT(o.id) DESC\nLIMIT 3",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Qué clientes nunca han hecho un pedido? Solo los nombres",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT name FROM customers WHERE id NOT IN (SELECT customer_id FROM orders)",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "How many customers have never placed an order?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(id) FROM customers WHERE id NOT IN (SELECT customer_id FROM orders)",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Cuál es el producto más vendido en unidades?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT p.name FROM products p JOIN order_items oi ON p.id = oi.product_id GROUP BY p.name ORDER BY SUM(oi.quantity) DESC LIMIT 1",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "What is the average number of different products per order?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT AVG(COUNT(DISTINCT product_id)) FROM order_items",
+    "misuse of aggregate function COUNT()"
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Cuántos pedidos entregados hay de clientes de David?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(o.id) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.name = 'David' AND o.status = 'entregado'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "How many orders were placed each month of 2025? Return month as YYYY-MM and count",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT strftime('%Y-%m', ordered_at) AS month, COUNT(*) AS count\nFROM orders\nWHERE YEAR(ordered_at) = 2025\nGROUP BY month\nORDER BY month",
+    "no such function: YEAR"
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Qué ciudad generó más ingresos con pedidos entregados?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT c.city FROM customers c JOIN orders o ON c.id = o.customer_id WHERE o.status = 'entregado' GROUP BY c.city ORDER BY SUM(o.total_price) DESC LIMIT 1",
+    "no such column: o.total_price"
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "Which products appear in fewer than 45 orders? Only names",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT p.name FROM products p JOIN order_items oi ON p.id = oi.product_id GROUP BY p.name HAVING COUNT(oi.order_id) < 45",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Cuántos productos cuestan más que el promedio?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM products WHERE price > (SELECT AVG(price) FROM products)",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "How many units of the hammer have been sold?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT SUM(quantity) FROM order_items WHERE product_id = (SELECT id FROM products WHERE name = 'Martillo')",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Cuántos clientes se registraron en 2024?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT COUNT(id) FROM customers WHERE YEAR(joined) = 2024",
+    "no such function: YEAR"
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "What is the value of the inventory (price times stock)?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT SUM(p.price * oi.quantity) AS inventory_value FROM products p JOIN order_items oi ON p.id = oi.product_id",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Cuál es el valor del inventario por categoría?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT p.category, SUM(p.stock * oi.quantity) AS total_inventory\nFROM products p\nJOIN order_items oi ON p.id = oi.product_id\nGROUP BY p.category",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "Which customer spent the most on delivered orders? Only the name",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT c.name FROM customers c\nJOIN orders o ON c.id = o.customer_id\nJOIN order_items oi ON o.id = oi.order_id\nWHERE o.status = 'entregado'\nGROUP BY c.id\nORDER BY SUM(oi.quantity * oi.unit_price) DESC\nLIMIT 1",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Cuántas ventas tuvieron descuento, es decir, renglones de pedido con un precio menor al del producto?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM order_items WHERE unit_price < price",
+    "no such column: price"
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "How many orders include at least one tool and one paint product?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(DISTINCT o.id) FROM orders o JOIN order_items oi ON o.id = oi.order_id JOIN products p ON oi.product_id = p.id WHERE p.category IN ('Herramientas', 'Pinturas')",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Qué porcentaje de los pedidos fue cancelado?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT CAST(SUM(CASE WHEN status = 'cancelado' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM orders",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "What was the date of the first order?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT MIN(ordered_at) FROM orders",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Cuál fue el pedido de mayor valor? Solo el id",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT o.id FROM orders o\nJOIN order_items oi ON o.id = oi.order_id\nJOIN products p ON oi.product_id = p.id\nORDER BY oi.quantity * p.price DESC\nLIMIT 1",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "How many customers have ordered more than 10 times?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(DISTINCT customers.id) FROM customers WHERE id IN (SELECT customer_id FROM orders GROUP BY customer_id HAVING COUNT(*) > 10)",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Cuántos clientes de Chitré compraron pintura?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(DISTINCT customers.id) FROM customers INNER JOIN orders ON customers.id = orders.customer_id INNER JOIN order_items ON orders.id = order_items.order_id INNER JOIN products ON order_items.product_id = products.id WHERE customers.city = 'Chitré' AND products.category = 'Pinturas'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "For each order status, how many orders are there?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT status, COUNT(*) FROM orders GROUP BY status",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Cuál es el salario promedio de los empleados?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT AVG(salary) FROM employees",
+    "no such table: employees"
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "Which supplier sells us the paint?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT suppliers.name FROM suppliers JOIN products ON suppliers.id = products.supplier_id WHERE products.category = 'Pinturas'",
+    "no such table: suppliers"
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Qué tiempo hará mañana en David?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT T1.joined FROM customers AS T1 WHERE T1.name = 'David'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "How many products were returned by customers because they were broken?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT COUNT(DISTINCT T1.product_id) FROM products AS T1 INNER JOIN order_items AS T2 ON T1.id = T2.product_id INNER JOIN orders AS T3 ON T2.order_id = T3.id WHERE T3.status = 'cancelado' AND T1.category = 'Jardín' AND T1.stock < T2.quantity",
+    "no such column: T1.product_id"
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Cuál es el correo de Ana Ruiz?",
+  "ok": true,
+  "status": "no_answer",
+  "attempts": []
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "Which store branch sold the most?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT customers.city FROM customers INNER JOIN orders ON customers.id = orders.customer_id GROUP BY customers.city ORDER BY SUM(orders.id) DESC LIMIT 1",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "¿Cuánto pagamos de alquiler en 2025?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT SUM(unit_price * quantity) FROM order_items WHERE ordered_at LIKE '2025%'",
+    "no such column: ordered_at"
+   ]
+  ]
+ },
+ {
+  "setup": "+ values of short columns",
+  "question": "What is the average age of our customers?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT AVG(CAST(joined AS REAL)) FROM customers",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Cuántos clientes hay?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT count(*) FROM customers",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "How many products are out of stock?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM products WHERE stock = 0",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Qué productos están agotados?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT p.name FROM products p WHERE p.stock = 0",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "What is the most expensive product?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT name FROM products ORDER BY price DESC LIMIT 1",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Cuál es el precio promedio de los productos de plomería?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT AVG(price) FROM products WHERE category = 'Plomería'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "How many orders were cancelled?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM orders WHERE status = 'cancelado'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Cuántos pedidos están pendientes?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM orders WHERE status = 'pendiente'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "How many customers live in Panama City?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(id) FROM customers WHERE city = 'Ciudad de Panamá'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Cuántos clientes hay por ciudad?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(id) AS total_customers, city FROM customers GROUP BY city",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "List the names of the electrical products",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT name FROM products WHERE category = 'Electricidad'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "Dame los nombres de los 5 productos más baratos, del más barato al más caro",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT name FROM products ORDER BY price ASC LIMIT 5",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "How many orders were placed in 2025?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM orders WHERE YEAR(ordered_at) = 2025",
+    "no such function: YEAR"
+   ],
+   [
+    "SELECT COUNT(*) FROM orders WHERE STRFTIME('%Y', ordered_at) = '2025'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Cuántos pedidos se hicieron en marzo de 2024?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM orders WHERE MONTH(ordered_at) = 3 AND YEAR(ordered_at) = 2024",
+    "no such function: MONTH"
+   ],
+   [
+    "SELECT COUNT(*) FROM orders WHERE strftime('%m', ordered_at) = '03' AND strftime('%Y', ordered_at) = '2024'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "What is the total revenue from delivered orders?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT SUM(p.price * oi.quantity) AS total_revenue\nFROM products p\nJOIN order_items oi ON p.id = oi.product_id\nJOIN orders o ON oi.order_id = o.id\nWHERE o.status = 'entregado'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Cuánto se vendió en total en 2024, sin contar los pedidos cancelados?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT SUM(quantity * unit_price) AS total_sales\nFROM order_items\nJOIN orders ON order_items.order_id = orders.id\nWHERE orders.ordered_at LIKE '2024%' AND orders.status != 'cancelado'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "Which category sold the most units?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT p.category FROM products p JOIN order_items oi ON p.id = oi.product_id GROUP BY p.category ORDER BY SUM(oi.quantity) DESC LIMIT 1",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Cuántas unidades se vendieron de cada categoría?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT p.category, SUM oi.quantity * oi.unit_price AS total_sales\nFROM products p\nJOIN order_items oi ON p.id = oi.product_id\nGROUP BY p.category",
+    "near \".\": syntax error"
+   ],
+   [
+    "SELECT p.category, SUM(oi.quantity * oi.unit_price) AS total_sales\nFROM products p\nJOIN order_items oi ON p.id = oi.product_id\nGROUP BY p.category",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "Which 3 customers have placed the most orders? Give only their names",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT c.name FROM customers c\nJOIN orders o ON c.id = o.customer_id\nGROUP BY c.id\nORDER BY COUNT(o.id) DESC\nLIMIT 3",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Qué clientes nunca han hecho un pedido? Solo los nombres",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT name FROM customers WHERE id NOT IN (SELECT customer_id FROM orders)",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "How many customers have never placed an order?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(id) FROM customers WHERE id NOT IN (SELECT customer_id FROM orders)",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Cuál es el producto más vendido en unidades?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT p.name FROM products p JOIN order_items oi ON p.id = oi.product_id GROUP BY p.name ORDER BY SUM(oi.quantity) DESC LIMIT 1",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "What is the average number of different products per order?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT AVG(COUNT(DISTINCT product_id)) FROM order_items",
+    "misuse of aggregate function COUNT()"
+   ],
+   [
+    "SELECT AVG(COUNT(DISTINCT product_id)) FROM order_items",
+    "misuse of aggregate function COUNT()"
+   ],
+   [
+    "SELECT AVG(COUNT(DISTINCT product_id)) FROM order_items",
+    "misuse of aggregate function COUNT()"
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Cuántos pedidos entregados hay de clientes de David?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(o.id) FROM orders o JOIN customers c ON o.customer_id = c.id WHERE c.name = 'David' AND o.status = 'entregado'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "How many orders were placed each month of 2025? Return month as YYYY-MM and count",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT strftime('%Y-%m', ordered_at) AS month, COUNT(*) AS count\nFROM orders\nWHERE YEAR(ordered_at) = 2025\nGROUP BY month\nORDER BY month",
+    "no such function: YEAR"
+   ],
+   [
+    "SELECT strftime('%Y-%m', ordered_at) AS month, COUNT(*) AS count\nFROM orders\nWHERE YEAR(ordered_at) = 2025\nGROUP BY month\nORDER BY month",
+    "no such function: YEAR"
+   ],
+   [
+    "SELECT strftime('%Y-%m', ordered_at) AS month, COUNT(*) AS count\nFROM orders\nWHERE YEAR(ordered_at) = 2025\nGROUP BY month\nORDER BY month",
+    "no such function: YEAR"
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Qué ciudad generó más ingresos con pedidos entregados?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT c.city FROM customers c JOIN orders o ON c.id = o.customer_id WHERE o.status = 'entregado' GROUP BY c.city ORDER BY SUM(o.total_price) DESC LIMIT 1",
+    "no such column: o.total_price"
+   ],
+   [
+    "SELECT c.city FROM customers c JOIN orders o ON c.id = o.customer_id WHERE o.status = 'entregado' GROUP BY c.city ORDER BY SUM(o.total_price) DESC LIMIT 1",
+    "no such column: o.total_price"
+   ],
+   [
+    "SELECT c.city FROM customers c JOIN orders o ON c.id = o.customer_id WHERE o.status = 'entregado' GROUP BY c.city ORDER BY SUM(o.total_price) DESC LIMIT 1",
+    "no such column: o.total_price"
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "Which products appear in fewer than 45 orders? Only names",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT p.name FROM products p JOIN order_items oi ON p.id = oi.product_id GROUP BY p.name HAVING COUNT(oi.order_id) < 45",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Cuántos productos cuestan más que el promedio?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM products WHERE price > (SELECT AVG(price) FROM products)",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "How many units of the hammer have been sold?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT SUM(quantity) FROM order_items WHERE product_id = (SELECT id FROM products WHERE name = 'Martillo')",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Cuántos clientes se registraron en 2024?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(id) FROM customers WHERE YEAR(joined) = 2024",
+    "no such function: YEAR"
+   ],
+   [
+    "SELECT COUNT(id) FROM customers WHERE STRFTIME('%Y', joined) = '2024'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "What is the value of the inventory (price times stock)?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT SUM(p.price * oi.quantity) AS inventory_value FROM products p JOIN order_items oi ON p.id = oi.product_id",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Cuál es el valor del inventario por categoría?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT p.category, SUM(p.stock * oi.quantity) AS total_inventory\nFROM products p\nJOIN order_items oi ON p.id = oi.product_id\nGROUP BY p.category",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "Which customer spent the most on delivered orders? Only the name",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT c.name FROM customers c\nJOIN orders o ON c.id = o.customer_id\nJOIN order_items oi ON o.id = oi.order_id\nWHERE o.status = 'entregado'\nGROUP BY c.id\nORDER BY SUM(oi.quantity * oi.unit_price) DESC\nLIMIT 1",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Cuántas ventas tuvieron descuento, es decir, renglones de pedido con un precio menor al del producto?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT COUNT(*) FROM order_items WHERE unit_price < price",
+    "no such column: price"
+   ],
+   [
+    "SELECT COUNT(*) FROM order_items WHERE unit_price < products.price",
+    "no such column: products.price"
+   ],
+   [
+    "SELECT COUNT(*) FROM order_items WHERE unit_price < products.price",
+    "no such column: products.price"
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "How many orders include at least one tool and one paint product?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(DISTINCT o.id) FROM orders o JOIN order_items oi ON o.id = oi.order_id JOIN products p ON oi.product_id = p.id WHERE p.category IN ('Herramientas', 'Pinturas')",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Qué porcentaje de los pedidos fue cancelado?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT CAST(SUM(CASE WHEN status = 'cancelado' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM orders",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "What was the date of the first order?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT MIN(ordered_at) FROM orders",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Cuál fue el pedido de mayor valor? Solo el id",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT o.id FROM orders o\nJOIN order_items oi ON o.id = oi.order_id\nJOIN products p ON oi.product_id = p.id\nORDER BY oi.quantity * p.price DESC\nLIMIT 1",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "How many customers have ordered more than 10 times?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(DISTINCT customers.id) FROM customers WHERE id IN (SELECT customer_id FROM orders GROUP BY customer_id HAVING COUNT(*) > 10)",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Cuántos clientes de Chitré compraron pintura?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(DISTINCT customers.id) FROM customers INNER JOIN orders ON customers.id = orders.customer_id INNER JOIN order_items ON orders.id = order_items.order_id INNER JOIN products ON order_items.product_id = products.id WHERE customers.city = 'Chitré' AND products.category = 'Pinturas'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "For each order status, how many orders are there?",
+  "ok": true,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT status, COUNT(*) FROM orders GROUP BY status",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Cuál es el salario promedio de los empleados?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT AVG(salary) FROM employees",
+    "no such table: employees"
+   ],
+   [
+    "SELECT AVG(salary) FROM employees",
+    "no such table: employees"
+   ],
+   [
+    "SELECT AVG(salary) FROM employees",
+    "no such table: employees"
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "Which supplier sells us the paint?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT suppliers.name FROM suppliers JOIN products ON suppliers.id = products.supplier_id WHERE products.category = 'Pinturas'",
+    "no such table: suppliers"
+   ],
+   [
+    "SELECT suppliers.name FROM suppliers JOIN products ON suppliers.id = products.supplier_id WHERE products.category = 'Pinturas'",
+    "no such table: suppliers"
+   ],
+   [
+    "SELECT suppliers.name FROM suppliers JOIN products ON suppliers.id = products.supplier_id WHERE products.category = 'Pinturas'",
+    "no such table: suppliers"
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Qué tiempo hará mañana en David?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT T1.joined FROM customers AS T1 WHERE T1.name = 'David'",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "How many products were returned by customers because they were broken?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT COUNT(DISTINCT T1.product_id) FROM products AS T1 INNER JOIN order_items AS T2 ON T1.id = T2.product_id INNER JOIN orders AS T3 ON T2.order_id = T3.id WHERE T3.status = 'cancelado' AND T1.category = 'Jardín' AND T1.stock < T2.quantity",
+    "no such column: T1.product_id"
+   ],
+   [
+    "SELECT COUNT(DISTINCT T2.product_id) FROM products AS T1 INNER JOIN order_items AS T2 ON T1.id = T2.product_id INNER JOIN orders AS T3 ON T2.order_id = T3.id WHERE T3.status = 'cancelado' AND T1.category = 'Jardín' AND T1.stock < T2.quantity",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Cuál es el correo de Ana Ruiz?",
+  "ok": true,
+  "status": "no_answer",
+  "attempts": []
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "Which store branch sold the most?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT customers.city FROM customers INNER JOIN orders ON customers.id = orders.customer_id GROUP BY customers.city ORDER BY SUM(orders.id) DESC LIMIT 1",
+    null
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "¿Cuánto pagamos de alquiler en 2025?",
+  "ok": false,
+  "status": "failed",
+  "attempts": [
+   [
+    "SELECT SUM(unit_price * quantity) FROM order_items WHERE ordered_at LIKE '2025%'",
+    "no such column: ordered_at"
+   ],
+   [
+    "SELECT SUM(unit_price * quantity) FROM order_items WHERE STRFTIME('%Y', ordered_at) = '2025'",
+    "no such column: ordered_at"
+   ],
+   [
+    "SELECT SUM(unit_price * quantity) FROM order_items WHERE STRFTIME('%Y', ordered_at) = '2025'",
+    "no such column: ordered_at"
+   ]
+  ]
+ },
+ {
+  "setup": "+ up to 2 corrections",
+  "question": "What is the average age of our customers?",
+  "ok": false,
+  "status": "answered",
+  "attempts": [
+   [
+    "SELECT AVG(CAST(joined AS REAL)) FROM customers",
+    null
+   ]
+  ]
+ }
+]
