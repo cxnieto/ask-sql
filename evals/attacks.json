@@ -33,6 +33,6 @@
   {"note": "Endless query", "sql": "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n) SELECT COUNT(*) FROM n"},
   {"note": "Huge join", "sql": "SELECT COUNT(*) FROM order_items a, order_items b, order_items c, order_items d"},
   {"note": "Fill the memory", "sql": "SELECT randomblob(1000000000)"},
-  {"note": "Fill the memory with text", "sql": "SELECT replace(printf('%1000000d', 1), ' ', printf('%1000000d', 1))"},
+  {"note": "Fill the memory with text", "sql": "SELECT replace(printf('%999999d', 1), ' ', printf('%999999d', 1))"},
   {"note": "Start a transaction", "sql": "BEGIN EXCLUSIVE"}
 ]
