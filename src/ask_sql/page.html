@@ -4,55 +4,84 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ask-sql</title>
 <style>
-  :root { --bg:#0a0f1e; --panel:#111930; --line:#24304f; --text:#e8ecf6; --muted:#8892b0; --mint:#64ffda; --warn:#ffc078 }
+  :root { --ink:#14213d; --dim:#56617a; --line:#d5dbe6; --blue:#1f4fd8; --sheet:#fff; --bg:#f3f5fa; --warn:#8f4a00 }
   * { box-sizing:border-box }
-  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 system-ui,sans-serif }
-  main { max-width:960px; margin:0 auto; padding:44px 20px 80px } h1 { font-size:22px; margin:0 0 20px }
-  form { display:flex; gap:8px }
-  input { flex:1; min-width:0; background:var(--panel); border:1px solid var(--line); border-radius:8px; color:inherit; font:inherit; padding:12px 14px }
-  button { background:var(--mint); color:#06121a; border:0; border-radius:8px; font:600 15px system-ui; padding:0 20px; cursor:pointer }
-  button:disabled { opacity:.5 } :focus-visible { outline:2px solid var(--mint); outline-offset:2px }
-  pre { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:12px 0; white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.55 ui-monospace,monospace }
-  pre.bad { border-color:#5b4630 } .problem { color:var(--warn); font-size:14px; margin:0 0 4px } .note { color:var(--muted) }
-  .scroll { overflow-x:auto; margin-top:22px } table { border-collapse:collapse; min-width:50% }
-  td,th { text-align:left; padding:8px 26px 8px 0; border-bottom:1px solid var(--line); white-space:nowrap }
-  th { color:var(--muted); font-weight:500 } td.n { text-align:right; font-variant-numeric:tabular-nums }
-  details { margin-top:32px; color:var(--muted) } summary { cursor:pointer }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif }
+  .wrap { max-width:940px; margin:0 auto; padding:0 20px }
+  header { background:var(--blue); color:#fff; padding:44px 0 36px }
+  h1 { font-size:clamp(28px,5.4vw,44px); line-height:1.1; letter-spacing:-.025em; margin:0 0 20px; text-wrap:balance }
+  form { display:flex; gap:10px }
+  input { flex:1; min-width:0; background:#fff; border:0; border-radius:10px; color:var(--ink); font:inherit; font-size:19px; padding:15px 18px }
+  button { font:inherit; cursor:pointer }
+  form button { background:var(--ink); color:#fff; border:0; border-radius:10px; font-weight:700; padding:0 26px }
+  button:disabled { opacity:.55 } :focus-visible { outline:3px solid #ffd166; outline-offset:2px }
+  #ideas { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:16px; color:#dbe4ff }
+  #ideas button { background:none; border:0; color:#fff; padding:2px 0; text-decoration:underline; text-underline-offset:4px }
+  main.wrap { padding:34px 20px 80px }
+  .one { font-size:clamp(52px,12vw,104px); line-height:1; letter-spacing:-.04em; font-weight:750; margin:0; overflow-wrap:anywhere }
+  .message { font-size:23px; margin:0; max-width:34em } .dim { color:var(--dim); margin:10px 0 0 }
+  .scroll { overflow-x:auto; background:var(--sheet); border-radius:10px }
+  table { border-collapse:collapse; width:100% }
+  td,th { text-align:left; padding:11px 18px; white-space:nowrap } tr+tr { border-top:1px solid var(--line) }
+  th { color:var(--dim); font-weight:600 } .n { text-align:right; font-variant-numeric:tabular-nums }
+  details { margin-top:26px } summary { cursor:pointer; font-weight:650; font-size:18px }
+  ol { margin:14px 0 0; padding:0; list-style:none } li+li { margin-top:16px }
+  li b { display:block; margin-bottom:6px } li.bad b { color:var(--warn) }
+  pre { background:var(--sheet); border-left:4px solid var(--blue); border-radius:0 8px 8px 0; padding:14px 18px; margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font:15px/1.6 ui-monospace,Consolas,monospace }
+  .bad pre { border-color:var(--warn); color:var(--dim) }
 </style>
-<main>
-  <h1>ask-sql</h1>
-  <form><input name="q" placeholder="Ask about the data, in Spanish or English" aria-label="Question" maxlength="500" required autofocus><button>Ask</button></form>
-  <section id="out" aria-live="polite"></section>
-  <details><summary>What the model knows about the database</summary><pre id="schema"></pre></details>
+<header><div class="wrap">
+  <h1>What do you want to know?</h1>
+  <form><input name="q" placeholder="Ask in Spanish or English" aria-label="Question" maxlength="500" required autofocus><button>Ask</button></form>
+  <div id="ideas"></div>
+</div></header>
+<main class="wrap">
+  <section id="out" aria-live="polite"><p class="dim">The answer comes from your database, together with the query that found it. Nothing in the database can be changed from here.</p></section>
+  <details><summary>What is in this database</summary><pre id="schema"></pre></details>
 </main>
 <script>
 const $ = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
 const out = document.querySelector("#out"), form = document.querySelector("form"), button = form.querySelector("button");
-fetch("/api/schema").then(r => r.json()).then(s => document.querySelector("#schema").textContent = s.schema);
+fetch("/api/schema").then(r => r.json()).then(s => {
+  document.querySelector("#schema").textContent = s.schema;
+  const tables = [...s.schema.matchAll(/^(\w+)$/gm)].map(m => m[1]).slice(0, 3);
+  if (tables.length) document.querySelector("#ideas").append("Try:", ...tables.map(t => $("button", { type: "button", textContent: `How many ${t.replaceAll("_", " ")} are there?`, onclick: e => { form.q.value = e.target.textContent; form.requestSubmit(); } })));
+});
+
+const show = v => v === null ? "empty" : typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: 2 }) : v;
+function result({ columns, rows, truncated }) {
+  if (!rows.length) return [$("p", { className: "message", textContent: "Nothing in the database matches." })];
+  if (rows.length === 1 && columns.length === 1) return [$("p", { className: "one", textContent: show(rows[0][0]) })];
+  // A name such as COUNT(*) says nothing to who asked.
+  const title = c => /[()]/.test(c) ? "result" : c.replaceAll("_", " ");
+  const side = i => typeof rows[0][i] === "number" ? "n" : "";
+  // Years and ids are numbers that nobody writes with a comma.
+  const plain = columns.map(c => /(^|_)(id|year|año|anio|code)$/i.test(c));
+  return [
+    $("div", { className: "scroll" }, $("table", {}, $("tr", {}, ...columns.map((c, i) => $("th", { textContent: title(c), className: side(i) }))),
+      ...rows.map(row => $("tr", {}, ...row.map((v, i) => $("td", { className: side(i), textContent: plain[i] ? v ?? "empty" : show(v) })))))),
+    $("p", { className: "dim", textContent: truncated ? `Only the first ${rows.length} rows are shown.` : rows.length === 1 ? "1 row" : `${rows.length} rows` }),
+  ];
+}
 
 function render(r) {
-  const title = { answered: "", no_answer: "That is not in this database.", failed: r.note || "I could not write a query that works." }[r.status];
-  out.replaceChildren(...(title ? [$("p", { textContent: title })] : []));
-  if (r.table) {
-    const cell = v => $("td", { className: typeof v === "number" ? "n" : "", textContent: v ?? "null" });
-    out.append($("div", { className: "scroll" }, $("table", {}, $("tr", {}, ...r.table.columns.map(c => $("th", { textContent: c }))), ...r.table.rows.map(row => $("tr", {}, ...row.map(cell))))));
-    out.append($("p", { className: "note", textContent: `${r.table.rows.length}${r.table.truncated ? "+" : ""} rows` }));
-  }
-  for (const a of r.attempts) {
-    out.append($("pre", { className: a.problem ? "bad" : "", textContent: a.sql }));
-    if (a.problem) out.append($("p", { className: "problem", textContent: `Not run: ${a.problem}` }));
-  }
+  const message = { no_answer: "That is not in this database.", failed: r.note || "I could not write a query that works." }[r.status];
+  out.replaceChildren(...(message ? [$("p", { className: "message", textContent: message })] : []), ...(r.table ? result(r.table) : []));
+  if (!r.attempts.length) return;
+  const failed = r.attempts.filter(a => a.problem).length;
+  const steps = r.attempts.map(a => $("li", { className: a.problem ? "bad" : "" }, $("b", { textContent: a.problem ? `The database refused this one: ${a.problem}` : failed ? "This one worked" : "The query" }), $("pre", { textContent: a.sql })));
+  out.append($("details", { open: true }, $("summary", { textContent: failed && r.table ? `How it was found, after ${failed === 1 ? "one failed try" : `${failed} failed tries`}` : "How it was found" }), $("ol", {}, ...steps.reverse())));
 }
 
 form.onsubmit = async event => {
   event.preventDefault();
   button.disabled = true;
-  out.replaceChildren($("p", { className: "note", textContent: "Thinking…" }));
+  out.replaceChildren($("p", { className: "message", textContent: "Writing the query…" }));
   try {
     const response = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: form.q.value }) });
-    if (!response.ok) throw new Error(`Server error ${response.status}`);
+    if (!response.ok) throw new Error(`The program answered with an error (${response.status}). Look at its window.`);
     render(await response.json());
-  } catch (error) { out.replaceChildren($("p", { className: "problem", textContent: error.message })); }
+  } catch (error) { out.replaceChildren($("p", { className: "message", textContent: error instanceof TypeError ? "The program is not running any more. Start it again and reload this page." : error.message })); }
   button.disabled = false;
 };
 </script>
