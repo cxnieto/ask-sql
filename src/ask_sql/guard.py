@@ -56,6 +56,20 @@ class Guard:
             raise FileNotFoundError(f"no database at {self.path}")
         self.private = {name.lower() for name in private}
         self.max_rows, self.max_seconds = max_rows, max_seconds
+        if unknown := self.private - self._columns():
+            raise ValueError(f"private columns that are not in the database: {', '.join(sorted(unknown))}")
+
+    def _columns(self) -> set[str]:
+        db = self.connect()
+        try:
+            names = db.execute("SELECT name FROM sqlite_master WHERE type IN ('table', 'view')").fetchall()
+            return {
+                f"{table}.{row[1]}".lower()
+                for (table,) in names
+                for row in db.execute(f"PRAGMA table_info({quote(table)})")
+            }
+        finally:
+            db.close()
 
     def connect(self) -> sqlite3.Connection:
         return sqlite3.connect(f"{self.path.resolve().as_uri()}?mode=ro", uri=True)

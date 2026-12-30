@@ -52,7 +52,8 @@ The text of the query is never inspected. All the limits are in SQLite:
 
 - The file is opened read-only.
 - An [authorizer](https://www.sqlite.org/c3ref/set_authorizer.html) allows only `SELECT`, the tables of the database and a list of functions.
-- The model sees views without the private columns. The real tables have a random name.
+- The model sees views without the private columns. The real tables have a random name. If the database has a view that uses a private column, even under another name, the whole view is left out.
+- A private column that does not exist is an error, so a typo does not leave the real one open.
 - There are limits of time, rows, size of a value and length of the query.
 
 `evals/attacks.json` has 36 attacks: changing data, reading private columns, opening files, filling the memory and others. All are stopped, on every version of Python and SQLite that the CI uses.

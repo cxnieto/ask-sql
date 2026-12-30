@@ -33,7 +33,7 @@ def main(argv: list[str] | None = None, llm=None) -> int:
             uvicorn.run(create_app(guard, llm or LLM()), port=ns.port)
             return 0
         answer = ask(ns.question, guard, llm or LLM())
-    except (OSError, sqlite3.Error, LLMError) as e:
+    except (OSError, ValueError, sqlite3.Error, LLMError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
     for attempt in answer.attempts:

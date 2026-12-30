@@ -17,6 +17,7 @@ If the data to answer is not in these tables, reply only {no_answer}.
 
 {schema}"""
 _FENCE = re.compile(r"```(?:sql|sqlite)?\s*(.+?)```", re.DOTALL | re.IGNORECASE)
+_THINKING = re.compile(r"^.*</think>", re.DOTALL)  # some templates do not send the opening tag
 
 
 @dataclass(frozen=True)
@@ -59,7 +60,7 @@ def ask(
     ]
     attempts: list[Attempt] = []
     for _ in range(retries + 1):
-        reply = llm(messages)
+        reply = _THINKING.sub("", llm(messages))
         if NO_ANSWER in reply:
             return Answer("no_answer", attempts=attempts)
         sql = extract(reply)

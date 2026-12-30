@@ -189,3 +189,30 @@ def test_cli(shop, capsys):
     assert main([str(shop), "--schema", "--private", "customers.email"]) == 0
     assert "email" not in capsys.readouterr().out
     assert main(["missing.db", "x"]) == 2
+
+
+def test_a_view_does_not_reveal_a_private_column(tmp_path):
+    path = tmp_path / "views.db"
+    db = sqlite3.connect(path)
+    db.executescript(
+        "CREATE TABLE people (name TEXT, phone TEXT); INSERT INTO people VALUES ('Ana', '6000-1234');"
+        "CREATE VIEW agenda AS SELECT name, phone AS contact FROM people;"
+        "CREATE VIEW phones AS SELECT phone AS number FROM people;"
+    )
+    db.close()
+    guard = Guard(path, ["people.phone"])
+    told = describe(guard)
+    assert "6000" not in told and "phones" not in told
+    assert "agenda" not in told and "'Ana'" in told
+    with pytest.raises(Rejected, match="private"):
+        guard.run("SELECT contact FROM agenda")
+
+
+def test_a_private_column_with_a_typo_is_an_error(shop, capsys):
+    assert main([str(shop), "x", "--private", "customers.emial"]) == 2
+    assert "customers.emial" in capsys.readouterr().err
+
+
+def test_what_a_model_thinks_is_not_its_answer(guard):
+    llm = model("I could say NO_ANSWER or ```sql\nDROP TABLE x\n```</think>```sql\nSELECT COUNT(*) FROM orders\n```")
+    assert ask("How many orders?", guard, llm).table.rows == [(400,)]
